@@ -12,6 +12,8 @@ const PLACE = {
   edith: { pin: { x: 62, y: 20, side: "l" }, t: 0.2 },
   clinky: { pin: { x: 68, y: 20, side: "l" }, t: 0.2 },
   "c-sat": { pin: { x: 30, y: 28, side: "r" }, t: 0.25 },
+  // laptop, phone and VR headset across the frame: the tag sits on the wall above the phone (owner, 2026-11-27)
+  "ready-set-go": { pin: { x: 44, y: 14, side: "l" }, t: 0.25 },
   // these two hang a little off the card's outer edge and top (owner, 2026-11-18)
   "debt-report": { pin: { x: 36, y: 7, side: "r" }, edge: "top", t: 0.56 },
   "dont-call-me": { pin: { x: 59, y: 6, side: "l" }, edge: "top", t: 0.4 },

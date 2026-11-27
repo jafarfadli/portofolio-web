@@ -1,5 +1,5 @@
-"""Device scenes for the portfolio work cards: a laptop (and optionally a phone) on concrete blocks in a room
-painted the project's field colour.
+"""Device scenes for the portfolio work cards: a laptop (and optionally a phone, a landscape phone on a stand or a VR
+headset) on concrete blocks in a room painted the project's field colour.
 
 Run: Blender -b --factory-startup --python scene.py -- '<json params>'
 
@@ -186,6 +186,87 @@ if L:
 PH_ = P.get("phone")
 if PH_:
     phone(PH_["at"], PH_.get("yaw", 0), PH_.get("lean", 12))
+
+# ---------- baked screens: a still picture lit on a screen the page lays nothing on ----------
+# Only the laptop and the portrait phone get live screenshots from the page. A landscape phone on a stand (a game
+# played sideways) shows a still from screens/, baked into the render, and so does nothing else on the page.
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+stand_m = mat("stand", hex_lin("#C9CCD2"), rough=0.3, metal=1.0)
+shell = mat("shell", hex_lin("#E9E7E2"), rough=0.42, spec=0.35)          # a headset's white plastic
+shell_dark = mat("shell_dark", hex_lin("#2B2D33"), rough=0.5, spec=0.3)
+foam = mat("foam", hex_lin("#121316"), rough=0.95, spec=0.1)
+strap = mat("strap", hex_lin("#2F3138"), rough=0.85, spec=0.15)
+
+def baked_mat(name, image, strength):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = hex_lin("#020203")
+    b.inputs["Roughness"].default_value = 0.12
+    b.inputs["Specular IOR Level"].default_value = 0.35
+    b.inputs["Coat Weight"].default_value = 0.4
+    b.inputs["Coat Roughness"].default_value = 0.05
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(os.path.join(HERE, image))
+    tex.extension = "EXTEND"
+    nt.links.new(tex.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = strength
+    return m
+
+def phone_land(at, yaw, lean, image, glow):
+    """A phone lying sideways on a desk stand, its screen showing `image` (20:9)."""
+    PL, PS, PT = 0.1560, 0.0730, 0.0083          # long, short, thick
+    base = empty("phonel_base", loc=at, rot=(0, 0, math.radians(yaw)))
+    # the stand: a brushed plate and a backrest the phone leans on, a lip in front holding its bottom edge
+    rbox("stand_plate", (0.11, 0.085, 0.006), (0, 0.012, 0.003), 0.012, 0.0015, stand_m, parent=base)
+    rbox("stand_lip", (0.10, 0.008, 0.012), (0, -0.022, 0.009), 0.003, 0.001, stand_m, parent=base)
+    back = empty("stand_back", base, (0, 0.03, 0.004), (math.radians(-lean), 0, 0))
+    rbox("stand_rest", (0.07, 0.006, 0.050), (0, 0, 0.025), 0.004, 0.0012, stand_m, parent=back)
+    # the phone stands on its long edge on the plate, against the lip, tipped back by `lean`
+    stand = empty("phonel_stand", base, (0, -0.014, 0.006), (math.radians(90 - lean), 0, 0))
+    body = empty("phonel_body", stand, (0, PS / 2, PT / 2), (0, 0, 0))
+    rbox("phonel_frame", (PL, PS, PT), (0, 0, 0), 0.0105, 0.0012, alu, 14, parent=body)
+    rbox("phonel_glass", (PL - 0.0012, PS - 0.0012, 0.0004), (0, 0, PT / 2 + 0.0001), 0.0099, 0, bezel, 14, parent=body)
+    SH = 0.0660; SW = SH * 20 / 9
+    bpy.ops.mesh.primitive_plane_add(size=1)
+    s = bpy.context.active_object; s.name = "phonel_screen"
+    s.scale = (SW, SH, 1); s.location = (0, 0, PT / 2 + 0.00035)
+    s.data.materials.append(baked_mat("phonel_img", image, glow))
+    s.parent = body
+
+def headset(at, yaw, tilt):
+    """A generic standalone VR headset (no brand): a white visor with tracking cameras, foam and a head strap."""
+    rig = empty("headset", loc=at, rot=(math.radians(tilt), 0, math.radians(yaw)))
+    VW, VH, VD = 0.192, 0.104, 0.080
+    # the visor: a rounded white box, its face slightly domed (a second, softer box on the front)
+    rbox("visor", (VW, VD, VH), (0, 0, VH / 2), 0.038, 0.022, shell, 18, parent=rig)
+    rbox("visor_face", (VW - 0.030, 0.012, VH - 0.030), (0, -VD / 2 - 0.003, VH / 2), 0.030, 0.006, shell, 16, parent=rig)
+    for sx in (-1, 1):  # tracking cameras at the front corners
+        for sz in (0.22, 0.80):
+            bpy.ops.mesh.primitive_cylinder_add(radius=0.0055, depth=0.003, vertices=32, rotation=(math.radians(90), 0, 0),
+                                                location=(sx * (VW / 2 - 0.022), -VD / 2 - 0.0075, VH * sz))
+            c = bpy.context.active_object; c.data.materials.append(lens_m); c.parent = rig
+    rbox("foam", (VW - 0.024, 0.030, VH - 0.020), (0, VD / 2 + 0.012, VH / 2), 0.026, 0.008, foam, 12, parent=rig)
+    # the head strap: a flat loop round the back and a band over the top
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.094, minor_radius=0.009, major_segments=72, minor_segments=16,
+                                     location=(0, VD / 2 + 0.098, VH * 0.50))
+    loop = bpy.context.active_object; loop.scale = (1.0, 1.15, 2.1); loop.data.materials.append(strap); loop.parent = rig
+    bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.098, minor_radius=0.008, major_segments=72, minor_segments=16,
+                                     location=(0, VD / 2 + 0.090, VH * 0.70), rotation=(0, math.radians(90), 0))
+    top = bpy.context.active_object; top.scale = (0.62, 1.05, 1.0); top.data.materials.append(strap); top.parent = rig
+    bpy.ops.object.shade_smooth()
+    for sx in (-1, 1):  # clips where the strap meets the visor
+        rbox("clip", (0.010, 0.040, 0.026), (sx * (VW / 2 + 0.002), VD / 2 + 0.010, VH * 0.52), 0.004, 0.002, shell_dark, parent=rig)
+
+PL_ = P.get("phone_land")
+if PL_:
+    phone_land(PL_["at"], PL_.get("yaw", 0), PL_.get("lean", 16), PL_["image"], PL_.get("glow", 1.6))
+HS_ = P.get("headset")
+if HS_:
+    headset(HS_["at"], HS_.get("yaw", 0), HS_.get("tilt", 0))
 
 # ---------- blocks and room ----------
 for i, B in enumerate(P.get("blocks", [{"size": (0.46, 0.34, 0.42), "at": (0.03, 0.02)}])):
