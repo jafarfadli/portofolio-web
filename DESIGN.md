@@ -760,7 +760,7 @@ The badge's paper twin: the same pass, printed on A4.
 - **Chips:** project stacks (inline after the project name) and skills (after a 24mm bold group name) are outlined pills: 0.7pt border (`#b9bcc6`), transparent fill, CV chip type.
 - **Cut tags:** each achievement rank and activity role leads its one-line row as a cut tag, told by shape as on the site: winner and speaker swallowtail, exhibitor signpost point, bootcamp, course and certified left notch, finalist and volunteer outline, organizer and host pill, mentor rounded bottom, other awards stock fill. Every tag still prints its word.
 - **Text extraction:** it stays single-column real selectable text. Tags and chips are inline elements separated by literal spaces in the markup, so copying or parsing the PDF keeps the words apart; never build a row of tags with flex gaps alone.
-- **Print:** `@page { size: A4; margin: 0 }`; toolbar hidden, white body, no shadow, colours forced with `print-color-adjust: exact`; links not underlined; sections and entries `break-inside: avoid`; the sheet's print min-height is 296.4mm, a hair under A4, so rounding never spills a blank second page. **Must fit one A4 page.**
+- **Print:** `@page { size: A4; margin: 0 }`; toolbar hidden, white body, no shadow, colours forced with `print-color-adjust: exact`; links not underlined; sections and entries `break-inside: avoid`; the sheet's print min-height is 296.4mm, a hair under A4, so rounding never spills a blank second page. **At most two A4 pages** (owner, 2026-11-27: two pages are fine once both carry real content; until then the CV had to fit one page). Sections and entries never split across the pages.
 - **Order:** header, Summary, Experience, Selected projects, Achievements, Activities, Education, Skills.
 - The CV is generated from the same SQLite records as the site; the owner selects which items appear per application.
 
@@ -833,7 +833,7 @@ The spec is `docs/superpowers/specs/2026-11-18-project-articles-design.md` (owne
 - **Don't** add icon stickers outside the closed set of eight, or print them in the CV; they appear only where the owner writes a `:name:` token in the statement or About copy, plus the fixed closing wave.
 - **Don't** show a sticker caption at rest; captions appear on hover or focus only (touch-only wide screens excepted).
 - **Don't** reintroduce leader lines, hero stickers, sticker captions, the cursor preview, the cord, or clip marks under 860px. (The dust canvas and the icon stickers do stay on phones.)
-- **Don't** add a second column, a sidebar, skill bars or meters, or any colour beyond navy, ink, metal, and white to the CV, and never let it run past one A4 page. Icons on the CV are the small navy contact icons only.
+- **Don't** add a second column, a sidebar, skill bars or meters, or any colour beyond navy, ink, metal, and white to the CV, and never let it run past two A4 pages. Icons on the CV are the small navy contact icons only.
 - **Don't** strike through before values or show change as struck-out text.
 - **Don't** repeat a screenshot within one page.
 - **Don't** add a floating table of contents, a hero banner, or a reading progress bar other than the cord.
