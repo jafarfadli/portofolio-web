@@ -97,6 +97,27 @@ test("a changed select keeps its value after saving, and the next save does not 
   await expect(page.getByLabel("Award", { exact: true })).toHaveValue(originalRibbon);
 });
 
+test("a picked image survives two saves of a form opened from the list", async ({ page }) => {
+  // React resets the form after each save. A select built in the browser (the form reached by a link, not a page
+  // load) went back to "None" then, while the preview still showed the image, so the next save dropped the image
+  // and deleted its file (the owner lost the badge photo this way, 2026-12-04).
+  await page.goto("/admin/achievements");
+  await page.locator(".adm-title").first().click();
+  const photo = page.locator("#f-photoId");
+  const picked = await photo.inputValue();
+  expect(picked).not.toBe("");
+  for (let i = 0; i < 2; i++) {
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "POST" && /\/admin\/achievements\/\d+/.test(r.url())),
+      page.getByRole("button", { name: "Save changes" }).click(),
+    ]);
+    await expect(page.getByRole("status")).toHaveText("Saved.");
+    await expect(photo).toHaveValue(picked);
+  }
+  await page.reload();
+  await expect(page.locator("#f-photoId")).toHaveValue(picked);
+});
+
 test("invalid input is refused next to its field and kept for fixing", async ({ page }) => {
   await page.goto("/admin/achievements/new");
   const title = page.getByLabel("Competition", { exact: true });

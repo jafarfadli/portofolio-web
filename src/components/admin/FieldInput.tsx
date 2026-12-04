@@ -83,6 +83,27 @@ function ImageField({ name, label, value, options, a11y }: { name: string; label
   const fileUrl = file?.url;
   useEffect(() => () => { if (fileUrl) URL.revokeObjectURL(fileUrl); }, [fileUrl]);
 
+  // React resets the form after every save. form.reset() puts a select back on its default option, which for a
+  // select built on the client (the page opened from the side menu) is "None", while `picked` still names the image:
+  // the picker then showed "None" over a preview of the image. The value is sent from the hidden input below, which
+  // a reset leaves alone, and the picker is set back to `picked` once the reset is done.
+  const select = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    const el = select.current;
+    const form = el?.form;
+    if (!el || !form) return;
+    let frame = 0;
+    const onReset = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { el.value = picked; });
+    };
+    // A save that uploads a new image mounts this field afresh in the same commit as the reset, before this
+    // listener exists, so the picker is also set once on mount.
+    onReset();
+    form.addEventListener("reset", onReset);
+    return () => { form.removeEventListener("reset", onReset); cancelAnimationFrame(frame); };
+  }, [picked]);
+
   const clearFile = () => {
     picks.current++;
     if (fileInput.current) fileInput.current.value = "";
@@ -139,10 +160,11 @@ function ImageField({ name, label, value, options, a11y }: { name: string; label
         {file ? <p className="adm-help">{file.name} ({formatBytes(file.size)}) is uploaded when you save.</p> : null}
         <div className="adm-image-reuse" hidden={!!file}>
           <label className="adm-sub" htmlFor={a11y.id}>Or use an image you uploaded before</label>
+          <input type="hidden" name={name} value={picked} />
           <select
-            className="adm-input" value={picked}
+            ref={select} className="adm-input" value={picked}
             onChange={(e) => { setPicked(e.target.value); setAlt(options.find((o) => String(o.id) === e.target.value)?.alt ?? ""); }}
-            {...a11y}
+            {...a11y} name={undefined}
           >
             <option value="">None</option>
             {options.map((o) => <option key={o.id} value={String(o.id)}>{o.label}</option>)}
