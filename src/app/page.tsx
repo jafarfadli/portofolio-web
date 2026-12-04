@@ -26,7 +26,8 @@ export function generateMetadata(): Metadata {
 export default async function Page() {
   const content = getHomeContent(getDb());
   if (!content) return <FirstRun />;
-  const svg = await QRCode.toString(`${content.profile.siteUrl}/cv`, {
+  // The badge's back: a QR code to the owner's LinkedIn profile (the CV is not on the public site).
+  const svg = await QRCode.toString(content.profile.linkedinUrl, {
     type: "svg",
     margin: 0,
     color: { dark: "#111216", light: "#f2f2ee" },

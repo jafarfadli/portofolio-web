@@ -134,11 +134,11 @@ export function Hero({ content, qrDataUrl }: { content: HomeContent; qrDataUrl: 
                 <span className="slot" aria-hidden="true" />
                 <div className="badge-rule" aria-hidden="true" />
                 <div className="back-body">
-                  <h2>Scan to take my CV with you</h2>
+                  <h2>Scan to connect on LinkedIn</h2>
                   <div className="qr">
-                    <img src={qrDataUrl} alt="QR code linking to the CV page" width={196} height={196} />
+                    <img src={qrDataUrl} alt="QR code linking to my LinkedIn profile" width={196} height={196} />
                   </div>
-                  <a className="btn btn-ink" href={withBase("/cv")}>Download CV <Icon name="download" /></a>
+                  <a className="btn btn-ink" href={p.linkedinUrl}>Connect on LinkedIn <Icon name="linkedin" /></a>
                   <div className="back-links">
                     <a href={`mailto:${p.email}`}><Icon name="mail" /><span>{p.email}</span></a>
                     <a href={p.githubUrl}><Icon name="github" /><span>{displayUrl(p.githubUrl)}</span></a>

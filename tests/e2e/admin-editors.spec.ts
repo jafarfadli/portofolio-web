@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PUBLIC, signIn } from "./admin-helpers";
+import { ADMIN, PUBLIC, signIn } from "./admin-helpers";
 
 test.beforeEach(async ({ page }) => {
   await signIn(page);
@@ -47,7 +47,7 @@ test("with no badge or CV photo the public pages fall back to the plain layouts"
     await pub.goto(`${PUBLIC}/`);
     await expect(pub.locator(".badge-id.no-photo")).toHaveCount(1);
     await expect(pub.locator(".badge-photo")).toHaveCount(0);
-    await pub.goto(`${PUBLIC}/cv`);
+    await pub.goto(`${ADMIN}/cv`);
     await expect(pub.locator(".cv-head.cv-head-solo")).toHaveCount(1);
     await expect(pub.locator(".cv-photo")).toHaveCount(0);
     await expect(pub.locator(".cv-sheet img")).toHaveCount(0);
@@ -63,7 +63,7 @@ test("with no badge or CV photo the public pages fall back to the plain layouts"
   const back = await page.context().newPage();
   await back.goto(`${PUBLIC}/`);
   await expect(back.locator(".badge-photo")).toHaveCount(1);
-  await back.goto(`${PUBLIC}/cv`);
+  await back.goto(`${ADMIN}/cv`);
   await expect(back.locator(".cv-photo img")).toHaveCount(1);
 });
 

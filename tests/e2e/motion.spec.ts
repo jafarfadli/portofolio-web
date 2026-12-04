@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ADMIN } from "./admin-helpers";
 
 /** Skips the build (a flag only tests set), so the page shows at once. */
 const returning = (page: Page) => page.addInitScript(() => { try { sessionStorage.setItem("swarm-built", "1"); } catch { /* blocked */ } });
@@ -303,7 +304,7 @@ test.describe("first visit: AI agents build the page", () => {
 });
 
 test("the CV page never gets the entrance hold", async ({ page }) => {
-  await page.goto("/cv");
+  await page.goto(`${ADMIN}/cv`);
   await expect(page.locator("html")).not.toHaveClass(/motion-pending/);
 });
 

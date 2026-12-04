@@ -1,4 +1,5 @@
 import { test } from "@playwright/test";
+import { ADMIN } from "./admin-helpers";
 
 test.skip(!process.env.VISUAL, "Set VISUAL=1 to write comparison captures");
 test.use({ reducedMotion: "reduce" });
@@ -17,7 +18,7 @@ test("mobile full page", async ({ browser }) => {
 });
 
 test("cv", async ({ page }) => {
-  await page.goto("/cv");
+  await page.goto(`${ADMIN}/cv`);
   await page.screenshot({ path: "test-results/visual/cv.png", fullPage: true });
 });
 

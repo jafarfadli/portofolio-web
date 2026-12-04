@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { ADMIN } from "./admin-helpers";
+
+// Only the editor's server serves the CV (owner, 2026-12-04).
+test.use({ baseURL: ADMIN });
 
 test("CV lists sections in order, ranks achievements, and prints to one A4 page", async ({ page }) => {
   await page.goto("/cv");

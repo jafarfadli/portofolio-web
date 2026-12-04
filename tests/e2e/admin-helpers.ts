@@ -1,6 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 
 export const PUBLIC = "http://127.0.0.1:3100";
+/** The editor's server. It alone serves the CV: the public site answers 404 there (owner, 2026-12-04). */
+export const ADMIN = "http://127.0.0.1:3101";
 export const PASSWORD = "e2e owner password 1";
 
 export async function signIn(page: Page) {

@@ -15,6 +15,6 @@ export default function Image() {
     title: p ? fullName(p) : "Portfolio",
     text: p ? p.role : "",
     footLeft: p?.stackLine ?? "",
-    footRight: "Projects, story and CV",
+    footRight: "Projects and their stories",
   });
 }

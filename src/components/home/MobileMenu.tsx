@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { withBase } from "@/lib/base-path";
 
 type Section = { href: string; label: string };
 
-export function MobileMenu({ sections }: { sections: readonly Section[] }) {
+export function MobileMenu({ sections, contact }: { sections: readonly Section[]; contact: string }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -44,7 +43,7 @@ export function MobileMenu({ sections }: { sections: readonly Section[] }) {
             </a>
           ))}
         </nav>
-        <a className="btn btn-ink" href={withBase("/cv")} onClick={() => setOpen(false)}>Download CV</a>
+        <a className="btn btn-ink" href={contact} onClick={() => setOpen(false)}>{"Let's talk"}</a>
       </div>
     </>
   );

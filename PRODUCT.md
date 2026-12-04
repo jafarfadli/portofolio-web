@@ -25,13 +25,13 @@ One content source, two outputs: a showcase site with personality and a plain, A
 
 ## Operating Context
 
-- Recruiter path: open link → scan hero → featured projects → achievements → experience → download CV or contact.
-- Owner path: `/admin` login → edit records → choose items for CV → preview `/cv` → export PDF → (site updates live).
+- Recruiter path: open link → scan hero → featured projects → achievements → experience → contact (email, LinkedIn). The CV is not offered on the public site (owner, 2026-12-04).
+- Owner path: `/admin` login → edit records → choose items for CV → open the CV from the editor (`/cv` on the editor's address) → export PDF → (site updates live).
 - Content language: English.
 
 ## Capabilities and Constraints
 
-- Public pages: home, project detail (`/projects/[slug]`), CV preview (`/cv`).
+- Public pages: home, project detail (`/projects/[slug]`). The CV (`/cv`) is served only on the editor's address.
 - `/admin` behind a server-checked login (the site is publicly reachable via Funnel, so auth must be real).
 - CV export to PDF; CV layout must stay ATS-readable (real text, single column, no text inside images).
 - All text must be real DOM text: selectable, indexable, screen-reader readable. No canvas/WebGL-rendered copy.

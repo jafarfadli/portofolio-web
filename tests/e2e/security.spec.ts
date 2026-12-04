@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ADMIN } from "./admin-helpers";
 
 test("pages carry a nonce CSP and security headers, and run with no console errors", async ({ page }) => {
   const errors: string[] = [];
@@ -6,7 +7,7 @@ test("pages carry a nonce CSP and security headers, and run with no console erro
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(`console: ${m.text()}`);
   });
-  for (const path of ["/", "/cv"]) {
+  for (const path of ["/", `${ADMIN}/cv`]) {
     const res = await page.goto(path);
     const h = res!.headers();
     expect(h["content-security-policy"]).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
@@ -23,6 +24,12 @@ test("the public role has no admin area", async ({ request }) => {
   for (const p of ["/admin", "/admin/login", "/admin/projects"]) {
     expect((await request.get(p)).status()).toBe(404);
   }
+});
+
+test("the public site offers no CV: no page and no link to one", async ({ page, request }) => {
+  expect((await request.get("/cv")).status()).toBe(404);
+  await page.goto("/");
+  await expect(page.locator('a[href$="/cv"]')).toHaveCount(0);
 });
 
 test("health reports the role", async ({ request }) => {

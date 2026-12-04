@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { ADMIN } from "./admin-helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 test.use({ reducedMotion: "reduce" });
 
 for (const width of [1440, 390]) {
-  for (const path of ["/", "/cv", "/projects/ledgerly"]) {
+  for (const path of ["/", `${ADMIN}/cv`, "/projects/ledgerly"]) {
     test(`${path} has no WCAG A or AA violations at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);

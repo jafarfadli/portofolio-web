@@ -14,6 +14,8 @@ export function Nav({ name, onHome = true }: { name: string; onHome?: boolean })
   // turns it solid only runs there), and Work is the current section.
   const home = withBase("/");
   const sections = onHome ? SECTIONS : SECTIONS.map((s) => ({ ...s, href: `${home}${s.href}` }));
+  // The CV is not offered on the public site (owner, 2026-12-04): the call to action leads to the closing contacts.
+  const contact = onHome ? "#contact" : `${home}#contact`;
   return (
     <header className={onHome ? "nav" : "nav is-solid"} data-nav>
       <a className="brand" href={onHome ? "#top" : home}>{name}</a>
@@ -23,8 +25,8 @@ export function Nav({ name, onHome = true }: { name: string; onHome?: boolean })
         ))}
       </nav>
       <div className="nav-actions">
-        <a className="btn btn-stock" href={withBase("/cv")}>Download CV <Icon name="download" /></a>
-        <MobileMenu sections={sections} />
+        <a className="btn btn-stock" href={contact}>{"Let's talk"} <Icon name="mail" /></a>
+        <MobileMenu sections={sections} contact={contact} />
       </div>
     </header>
   );

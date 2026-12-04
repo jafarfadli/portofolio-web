@@ -24,6 +24,10 @@ test("home renders every section from the database", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Experience and education" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Let's talk." })).toBeVisible();
   await expect(page.locator(".qr img")).toHaveAttribute("src", /^data:image\/svg\+xml/);
+  // No CV on the public site (owner, 2026-12-04): the nav leads to the contacts, the badge's back to LinkedIn.
+  await expect(page.locator('a[href$="/cv"]')).toHaveCount(0);
+  await expect(page.locator(".nav-actions > .btn-stock")).toHaveAttribute("href", "#contact");
+  await expect(page.locator(".back .btn")).toHaveAttribute("href", "https://linkedin.example/in/jafarfadli");
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(ld).toMatchObject({ "@type": "Person", name: "Muhammad Jafar Fadli", jobTitle: "Full-stack Engineer" });
 });
