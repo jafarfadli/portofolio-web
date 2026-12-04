@@ -54,6 +54,52 @@ export function initHomeMotion(doc: Document): () => void {
     fit();
     on(win, "resize", fit);
 
+    /* ---------- Fit the badge's printed bands (the address strip and the availability strip) to the card ---------- */
+    // They hold the owner's own words, which a narrow card (260px on a phone, 280px on a small laptop) cannot hold at
+    // the set size: "Jakarta/Remote" and "PORTFOLIO" ran off the card (owner, 2026-12-04). A band first halves its
+    // tracking, then steps its size down until its items and gap fit inside its padding, never below 9px.
+    const fitBand = (el: HTMLElement) => {
+      el.style.letterSpacing = "";
+      el.style.fontSize = "";
+      const cs = win.getComputedStyle(el);
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const items = [...el.children] as HTMLElement[];
+      const gaps = (parseFloat(cs.columnGap) || 0) * Math.max(0, items.length - 1);
+      const used = () => items.reduce((n, c) => n + c.offsetWidth, 0) + gaps;
+      if (!room || used() <= room) return;
+      const tracking = parseFloat(cs.letterSpacing);
+      if (tracking > 0) {
+        el.style.letterSpacing = `${tracking / 2}px`;
+        if (used() <= room) return;
+      }
+      let size = parseFloat(cs.fontSize);
+      size = Math.max(9, Math.floor(((size * (room - gaps)) / Math.max(1, used() - gaps)) * 4) / 4);
+      el.style.fontSize = `${size}px`;
+      while (used() > room && size > 9) {
+        size -= 0.25;
+        el.style.fontSize = `${size}px`;
+      }
+    };
+    const fitBands = () =>
+      doc.querySelectorAll<HTMLElement>("[data-fit-band]").forEach((el) => {
+        // No transitions while it measures: reduced motion gives every property a 1ms one, so a width read right after
+        // a size is set would still be of the old size (and the band would step down to the floor).
+        el.classList.add("is-fitting");
+        fitBand(el);
+        void el.offsetWidth;
+        el.classList.remove("is-fitting");
+      });
+    fitBands();
+    // Under reduced motion the card's own width changes through a 1ms transition, so a resize is measured again once
+    // that has run.
+    let bandsAgain = 0;
+    on(win, "resize", () => {
+      fitBands();
+      win.clearTimeout(bandsAgain);
+      bandsAgain = win.setTimeout(fitBands, 80);
+      timeouts.push(bandsAgain);
+    });
+
     /* ---------- Set each headline line to the column's width (a poster: a short line prints large) ---------- */
     const fitLede = () => {
       const lede = doc.querySelector<HTMLElement>("[data-lede]");
@@ -154,6 +200,7 @@ export function initHomeMotion(doc: Document): () => void {
     doc.fonts?.ready.then(() => {
       if (ac.signal.aborted) return;
       fit();
+      fitBands();
       fitLede();
       fitPass(true);
       swarm?.remeasure();

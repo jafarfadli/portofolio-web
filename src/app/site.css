@@ -253,6 +253,8 @@ main { position: relative; z-index: 1; }
 .avail { display: flex; justify-content: space-between; gap: 12px; background: var(--ink); color: var(--stock); padding: 14px clamp(20px, 2vw, 28px); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .avail .live { display: inline-flex; align-items: center; gap: 8px; }
 .avail .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #5ee08c; }
+/* home-motion.ts fits the two printed bands to the card (tracking, then size) and turns transitions off while it measures */
+[data-fit-band].is-fitting, [data-fit-band].is-fitting * { transition: none !important; }
 
 .back-body { display: flex; flex-direction: column; gap: 14px; padding-bottom: 18px; flex: 1; }
 .back h2 { font-size: 22px; font-weight: 800; font-variation-settings: "wdth" 112; line-height: 1.1; }

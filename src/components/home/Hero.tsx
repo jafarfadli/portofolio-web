@@ -108,7 +108,7 @@ export function Hero({ content, qrDataUrl }: { content: HomeContent; qrDataUrl: 
             <div className="badge-inner">
               <div className="face front on-stock" data-face="front">
                 <span className="slot" aria-hidden="true" />
-                <p className="badge-head"><span>{badgeAddress(p)}</span><span>Portfolio</span></p>
+                <p className="badge-head" data-fit-band><span>{badgeAddress(p)}</span><span>Portfolio</span></p>
                 <div className={photo ? "badge-id" : "badge-id no-photo"}>
                   {photo ? (
                     <img className="badge-photo" src={photo.url} srcSet={photo.srcSet} sizes="120px" alt={photo.alt} width={photo.width} height={photo.height} />
@@ -123,7 +123,7 @@ export function Hero({ content, qrDataUrl }: { content: HomeContent; qrDataUrl: 
                   <span className="last">{p.lastName}</span>
                 </h1>
                 <div className="badge-foot">
-                  <p className="avail">
+                  <p className="avail" data-fit-band>
                     <span className={p.openToWork ? "live" : undefined}>{p.openToWorkLabel}</span>
                     <span>{p.availabilityNote}</span>
                   </p>

@@ -4,6 +4,26 @@ import { ADMIN } from "./admin-helpers";
 /** Skips the build (a flag only tests set), so the page shows at once. */
 const returning = (page: Page) => page.addInitScript(() => { try { sessionStorage.setItem("swarm-built", "1"); } catch { /* blocked */ } });
 
+/** Whether each of the badge's printed bands (address strip, availability strip) holds its words inside its padding. */
+const bandsFit = (page: Page) =>
+  page.evaluate(() => [...document.querySelectorAll<HTMLElement>("[data-fit-band]")].map((el) => {
+    const cs = getComputedStyle(el);
+    const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const items = [...el.children] as HTMLElement[];
+    const used = items.reduce((n, c) => n + c.offsetWidth, 0) + parseFloat(cs.columnGap) * (items.length - 1);
+    return used <= room + 0.5;
+  }));
+
+/** The owner's own words, as long as they were when they ran off a phone's card (2026-12-04), then a resize. */
+const longBands = (page: Page) =>
+  page.evaluate(() => {
+    const [head, avail] = document.querySelectorAll<HTMLElement>("[data-fit-band]");
+    head.children[0].textContent = "github.com/jafarfadli";
+    avail.children[0].textContent = "Open to full-time roles";
+    avail.children[1].textContent = "Jakarta/Remote";
+    window.dispatchEvent(new Event("resize"));
+  });
+
 test.describe("with the build skipped, the page shows at once", () => {
   test.beforeEach(({ page }) => returning(page));
 
@@ -212,6 +232,20 @@ test.describe("with the build skipped, the page shows at once", () => {
     expect(moved).toBe(true);
   });
 
+  test("the badge's printed bands fit a narrow card: long words step down instead of running off", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await longBands(page);
+    await expect.poll(() => bandsFit(page)).toEqual([true, true]);
+    // and they grow back on a wide card, still inside it
+    const size = () => page.locator(".avail").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    const narrow = await size();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(size).toBeGreaterThan(narrow);
+    await expect.poll(() => bandsFit(page)).toEqual([true, true]);
+  });
+
   test("entrance releases the pre-paint hold and ends with the hero visible", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).not.toHaveClass(/motion-pending/);
@@ -330,6 +364,17 @@ test.describe("reduced motion", () => {
     // Each pass stands on its first photo: the dots are hidden.
     await expect(page.locator(".ach-dots").first()).toBeAttached();
     await expect(page.locator(".ach-dots:visible")).toHaveCount(0);
+  });
+
+  test("the badge's bands fit a narrow card under reduced motion too, after a resize", async ({ page }) => {
+    // Reduced motion gives every property a 1ms transition, the card's width included: the fit must not read a width
+    // mid-transition.
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await longBands(page);
+    await expect.poll(() => bandsFit(page)).toEqual([true, true]);
+    await expect(page.locator(".avail")).not.toHaveCSS("font-size", "9px");
   });
 
   test("stickers hold still and the dust field is drawn once, still", async ({ page }) => {
